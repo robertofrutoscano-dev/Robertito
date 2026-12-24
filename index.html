@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peluquería Tito - Estado</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #111318;
+      color: #f4f6f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #1b1f27;
+      border: 1px solid #2d3340;
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.7rem; }
+    .sub { color: #a7b0be; margin: 0 0 22px; font-size: 0.95rem; }
+    .semaforo {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      border: 5px solid #2f3644;
+      background: #4b5563;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .verde { background: #16a34a; box-shadow: 0 0 32px rgba(22,163,74,0.55); }
+    .amarillo { background: #eab308; box-shadow: 0 0 32px rgba(234,179,8,0.55); }
+    .rojo { background: #dc2626; box-shadow: 0 0 32px rgba(220,38,38,0.55); }
+    .estado-txt { font-size: 1.45rem; font-weight: 700; margin-bottom: 8px; }
+    .precio { font-size: 1.15rem; color: #cbd5e1; margin-bottom: 18px; }
+    .admin-box {
+      display: none;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #2d3340;
+    }
+    .admin-box.visible { display: block; }
+    .btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-verde { background: #16a34a; }
+    .btn-amarillo { background: #ca8a04; }
+    .btn-rojo { background: #dc2626; }
+    .msg { margin-top: 10px; font-size: 0.85rem; color: #93c5fd; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Peluquería Tito</h1>
+    <p class="sub">Corte masculino y femenino · Por orden de llegada</p>
+    <div id="luz" class="semaforo"></div>
+    <div id="estadoTexto" class="estado-txt">Cargando...</div>
+    <div class="precio">Corte: <strong>$14.000</strong></div>
+
+    <div id="adminPanel" class="admin-box">
+      <div>Panel de control</div>
+      <div class="btns">
+        <button class="btn-verde" onclick="setEstado('verde')">Libre</button>
+        <button class="btn-amarillo" onclick="setEstado('amarillo')">Demora</button>
+        <button class="btn-rojo" onclick="setEstado('rojo')">Cerrado</button>
+      </div>
+      <div id="msg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://rober-4c49e-default-rtdb.firebaseio.com/estado.json";
+    const etiquetas = {
+      verde: "ATENDIENDO / LIBRE",
+      amarillo: "POCA DEMORA",
+      rojo: "CERRADO / LLENO"
+    };
+    const isAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
+    if (isAdmin) document.getElementById("adminPanel").classList.add("visible");
+
+    function pintar(estado) {
+      const luz = document.getElementById("luz");
+      luz.className = "semaforo " + (["verde", "amarillo", "rojo"].includes(estado) ? estado : "");
+      document.getElementById("estadoTexto").textContent = etiquetas[estado] || "SIN ESTADO";
+    }
+
+    async function leerEstado() {
+      try {
+        const res = await fetch(DB_URL + "?t=" + Date.now());
+        const data = await res.json();
+        pintar(data && data.valor ? data.valor : "verde");
+      } catch (e) {
+        document.getElementById("estadoTexto").textContent = "Sin conexión";
+      }
+    }
+
+    async function setEstado(valor) {
+      const msg = document.getElementById("msg");
+      msg.textContent = "Guardando...";
+      try {
+        const res = await fetch(DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ valor, actualizado: Date.now() })
+        });
+        if (!res.ok) throw new Error();
+        pintar(valor);
+        msg.textContent = "Listo: " + etiquetas[valor];
+      } catch (e) {
+        msg.textContent = "Error al guardar";
+      }
+    }
+
+    leerEstado();
+    setInterval(leerEstado, 5000);
+  </script>
+</body>
+</html>
