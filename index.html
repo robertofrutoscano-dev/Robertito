@@ -3,131 +3,410 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Peluquería robert- Estado</title>
+  <title>Peluquería Robert - Estado</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      background: #111318;
-      color: #f4f6f8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      padding: 18px 12px 36px;
+      background: #0d0d0d;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
     .card {
-      width: 100%;
-      max-width: 420px;
-      background: #1b1f27;
-      border: 1px solid #2d3340;
-      border-radius: 20px;
-      padding: 28px 22px;
+      max-width: 390px;
+      margin: 0 auto;
+      background: #121212;
+      border: 2px solid #b8860b;
+      border-radius: 14px;
+      padding: 18px;
       text-align: center;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
-    h1 { margin: 0 0 6px; font-size: 1.7rem; }
-    .sub { color: #a7b0be; margin: 0 0 22px; font-size: 0.95rem; }
-    .semaforo {
-      width: 128px;
-      height: 128px;
+    .sub { font-size: 12px; color: #b8860b; letter-spacing: 2px; text-transform: uppercase; }
+    h1 { margin: 4px 0 3px; font-size: 28px; letter-spacing: 1px; }
+    .rubro { font-size: 12px; color: #b8b8b8; font-style: italic; margin-bottom: 12px; }
+
+    .badge-abierto {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 15px; border-radius: 999px;
+      background: #f5f5f5; color: #111111;
+      font-size: 12px; font-weight: 800; margin-bottom: 14px;
+    }
+    .badge-cerrado {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 15px; border-radius: 999px;
+      background: #4a2c18; color: #ffffff;
+      font-size: 12px; font-weight: 800; margin-bottom: 14px;
+    }
+
+    .estado-box {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin-bottom: 14px;
+    }
+    .estado-label { font-size: 11px; color: #8e8e8e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+
+    .luces { display: flex; justify-content: center; gap: 18px; margin-bottom: 12px; }
+    .luz { display: flex; flex-direction: column; align-items: center; opacity: 0.35; transition: all 0.2s ease; }
+    .luz.activa { opacity: 1; transform: scale(1.06); }
+    .circulo {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #ffffff; margin-bottom: 5px;
+    }
+    .c-libre { background: #22c55e; }
+    .c-ocupado { background: #f97316; }
+    .c-lleno { background: #ef4444; }
+    .luz.activa .c-libre { box-shadow: 0 0 14px #22c55e; }
+    .luz.activa .c-ocupado { box-shadow: 0 0 14px #f97316; }
+    .luz.activa .c-lleno { box-shadow: 0 0 14px #ef4444; }
+    .luz span:last-child { font-size: 10px; font-weight: 700; }
+
+    .escena-wrap {
+      position: relative;
+      background: #111111;
+      border: 1px solid #2b2b2b;
+      border-radius: 10px;
+      padding: 12px 10px 8px;
+      margin: 10px auto 12px;
+      overflow: hidden;
+    }
+    .nube {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f5f5f5;
+      color: #111111;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      animation: nubeFlota 2s ease-in-out infinite;
+    }
+    .nube::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      margin: 0 auto 18px;
-      border: 5px solid #2f3644;
-      background: #4b5563;
-      transition: background 0.25s ease, box-shadow 0.25s ease;
+      background: #f5f5f5;
+      box-shadow: -6px 4px 0 -2px #f5f5f5;
     }
-    .verde { background: #16a34a; box-shadow: 0 0 32px rgba(22,163,74,0.55); }
-    .amarillo { background: #eab308; box-shadow: 0 0 32px rgba(234,179,8,0.55); }
-    .rojo { background: #dc2626; box-shadow: 0 0 32px rgba(220,38,38,0.55); }
-    .estado-txt { font-size: 1.45rem; font-weight: 700; margin-bottom: 8px; }
-    .precio { font-size: 1.15rem; color: #cbd5e1; margin-bottom: 18px; }
-    .admin-box {
-      display: none;
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid #2d3340;
+
+    svg.stick {
+      width: 210px;
+      height: 86px;
+      display: block;
+      margin: 0 auto;
     }
-    .admin-box.visible { display: block; }
-    .btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    button {
-      border: 0;
-      border-radius: 12px;
-      padding: 12px 8px;
+    .brazo-corte {
+      transform-origin: 62px 42px;
+      animation: cortarBrazo 0.55s ease-in-out infinite;
+    }
+    .brazo-corte-rapido {
+      transform-origin: 46px 42px;
+      animation: cortarBrazo 0.28s ease-in-out infinite;
+    }
+    .brazo-celu {
+      transform-origin: 105px 42px;
+      animation: moverCelu 1.4s ease-in-out infinite;
+    }
+    .zzz {
+      animation: subirZ 1.8s ease-in-out infinite;
+    }
+
+    @keyframes nubeFlota {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes cortarBrazo {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes moverCelu {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(8deg); }
+    }
+    @keyframes subirZ {
+      0% { opacity: 0.2; transform: translateY(4px); }
+      50% { opacity: 1; transform: translateY(-3px); }
+      100% { opacity: 0.2; transform: translateY(-8px); }
+    }
+
+    .mensaje {
+      display: inline-block;
+      font-size: 16px; font-weight: 800;
+      padding: 7px 14px; border-radius: 8px;
+      background: rgba(34, 197, 94, 0.14); color: #4ade80;
+    }
+
+    .box {
+      background: #161616;
+      border: 1px dashed #444;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .box-title { color: #b8860b; font-weight: 700; font-size: 11px; letter-spacing: 1px; margin-bottom: 6px; }
+    .wa-link {
+      display: inline-block;
+      margin-top: 4px;
+      color: #ffffff;
       font-weight: 700;
-      cursor: pointer;
-      color: #fff;
+      font-size: 16px;
+      text-decoration: none;
+      background: #1f2d24;
+      border: 1px solid #2e6f40;
+      padding: 8px 14px;
+      border-radius: 8px;
     }
-    .btn-verde { background: #16a34a; }
-    .btn-amarillo { background: #ca8a04; }
-    .btn-rojo { background: #dc2626; }
-    .msg { margin-top: 10px; font-size: 0.85rem; color: #93c5fd; min-height: 1.2em; }
+
+    .admin {
+      display: none;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #2c2c2c;
+    }
+    .admin.visible { display: block; }
+    .admin-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    button {
+      border: 0; border-radius: 8px; padding: 10px;
+      font-weight: 700; cursor: pointer; color: #fff;
+    }
+    .btn-libre { background: #16a34a; }
+    .btn-ocupado { background: #ea580c; }
+    .btn-lleno { background: #dc2626; }
+    .btn-cerrado { background: #4a2c18; }
+    .foot { font-size: 10px; color: #666; margin-top: 12px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Peluquería rober</h1>
-    <p class="sub">Corte masculino y femenino · Por orden de llegada</p>
-    <div id="luz" class="semaforo"></div>
-    <div id="estadoTexto" class="estado-txt">Cargando...</div>
-    <div class="precio">Corte: <strong>$14.000</strong></div>
+  <main class="card">
+    <div class="sub">Peluquería</div>
+    <h1>ROBERT</h1>
+    <div class="rubro">Corte masculino y femenino • Por orden de llegada</div>
 
-    <div id="adminPanel" class="admin-box">
-      <div>Panel de control</div>
-      <div class="btns">
-        <button class="btn-verde" onclick="setEstado('verde')">Libre</button>
-        <button class="btn-amarillo" onclick="setEstado('amarillo')">Demora</button>
-        <button class="btn-rojo" onclick="setEstado('rojo')">Cerrado</button>
-      </div>
-      <div id="msg" class="msg"></div>
+    <div id="badge-local" class="badge-abierto">
+      <span id="badge-icon">✓</span>
+      <span id="badge-texto">ABIERTO</span>
     </div>
-  </div>
+
+    <section class="estado-box">
+      <div class="estado-label">Estado actual</div>
+      <div class="luces">
+        <div id="luz-libre" class="luz activa">
+          <div class="circulo c-libre">✓</div>
+          <span style="color:#22c55e;">LIBRE</span>
+        </div>
+        <div id="luz-ocupado" class="luz">
+          <div class="circulo c-ocupado">✓</div>
+          <span style="color:#f97316;">OCUPADO</span>
+        </div>
+        <div id="luz-lleno" class="luz">
+          <div class="circulo c-lleno">✕</div>
+          <span style="color:#ef4444;">LLENO</span>
+        </div>
+      </div>
+
+      <div class="escena-wrap">
+        <div id="nube-estado" class="nube">Estoy libre</div>
+        <div id="escena-svg"></div>
+      </div>
+
+      <div id="mensaje-estado" class="mensaje">¡Pasá que estoy libre!</div>
+    </section>
+
+    <section class="box">
+      <div class="box-title">DÍAS Y HORARIOS HABITUALES</div>
+      <div><strong>Martes a Sábado</strong></div>
+      <div>09:00 a 13:00 hs. y 17:00 a 20:00 hs.</div>
+      <div style="margin-top:6px;"><strong>Domingos</strong></div>
+      <div>10:00 a 12:30 hs.</div>
+      <div style="font-size:11px; color:#888; margin-top:6px;">Lunes: Cerrado</div>
+    </section>
+
+    <section class="box" style="border-style:solid; border-color:#2e2e2e;">
+      <div class="box-title">WHATSAPP / TELÉFONO</div>
+      <a class="wa-link" href="https://wa.me/5491159030712" target="_blank" rel="noopener">
+        11 5903-0712
+      </a>
+    </section>
+
+    <section id="panel-admin" class="admin">
+      <div class="box-title">PANEL DE ROBERT (?admin=1)</div>
+      <div class="admin-btns">
+        <button class="btn-libre" onclick="setEstado('libre')">Libre</button>
+        <button class="btn-ocupado" onclick="setEstado('ocupado')">Ocupado</button>
+        <button class="btn-lleno" onclick="setEstado('lleno')">Lleno</button>
+        <button class="btn-cerrado" onclick="setEstado('cerrado')">Cerrado</button>
+      </div>
+    </section>
+
+    <div class="foot">Actualizado en tiempo real por Robert</div>
+  </main>
 
   <script>
-    const DB_URL = "https://rober-4c49e-default-rtdb.firebaseio.com/estado.json";
-    const etiquetas = {
-      verde: "ATENDIENDO / LIBRE",
-      amarillo: "POCA DEMORA",
-      rojo: "CERRADO / LLENO"
-    };
-    const isAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
-    if (isAdmin) document.getElementById("adminPanel").classList.add("visible");
-
-    function pintar(estado) {
-      const luz = document.getElementById("luz");
-      luz.className = "semaforo " + (["verde", "amarillo", "rojo"].includes(estado) ? estado : "");
-      document.getElementById("estadoTexto").textContent = etiquetas[estado] || "SIN ESTADO";
+    const DB_URL = "https://pelu-818da-default-rtdb.firebaseio.com/estado.json";
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") === "1") {
+      document.getElementById("panel-admin").classList.add("visible");
     }
 
-    async function leerEstado() {
+    const SVGS = {
+      libre: `
+        <svg class="stick" viewBox="0 0 210 86" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="20" y1="78" x2="190" y2="78" stroke="#333" stroke-width="2"/>
+          <circle cx="105" cy="24" r="9"/>
+          <line x1="105" y1="33" x2="105" y2="57"/>
+          <line x1="105" y1="57" x2="94" y2="76"/>
+          <line x1="105" y1="57" x2="116" y2="76"/>
+          <line x1="105" y1="42" x2="90" y2="50"/>
+          <g class="brazo-celu">
+            <line x1="105" y1="42" x2="123" y2="38"/>
+            <rect x="122" y="30" width="7" height="12" rx="1.5" fill="#22c55e" stroke="#f5f5f5" stroke-width="1.2"/>
+          </g>
+        </svg>`,
+      ocupado: `
+        <svg class="stick" viewBox="0 0 210 86" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="20" y1="78" x2="190" y2="78" stroke="#333" stroke-width="2"/>
+          <circle cx="62" cy="24" r="9"/>
+          <line x1="62" y1="33" x2="62" y2="57"/>
+          <line x1="62" y1="57" x2="52" y2="76"/>
+          <line x1="62" y1="57" x2="72" y2="76"/>
+          <line x1="62" y1="42" x2="50" y2="52"/>
+          <g class="brazo-corte">
+            <line x1="62" y1="42" x2="88" y2="34"/>
+            <line x1="88" y1="34" x2="96" y2="29" stroke="#f5f5f5" stroke-width="2"/>
+            <line x1="88" y1="34" x2="96" y2="39" stroke="#f5f5f5" stroke-width="2"/>
+          </g>
+          <line x1="110" y1="58" x2="132" y2="58" stroke="#888"/>
+          <line x1="121" y1="58" x2="121" y2="76" stroke="#888"/>
+          <circle cx="121" cy="30" r="8" stroke="#e5e5e5"/>
+          <line x1="121" y1="38" x2="121" y2="58" stroke="#e5e5e5"/>
+          <line x1="121" y1="58" x2="133" y2="62" stroke="#e5e5e5"/>
+          <line x1="133" y1="62" x2="133" y2="76" stroke="#e5e5e5"/>
+        </svg>`,
+      lleno: `
+        <svg class="stick" viewBox="0 0 210 86" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="15" y1="78" x2="195" y2="78" stroke="#333" stroke-width="2"/>
+          <circle cx="46" cy="24" r="8"/>
+          <line x1="46" y1="32" x2="46" y2="56"/>
+          <line x1="46" y1="56" x2="37" y2="76"/>
+          <line x1="46" y1="56" x2="55" y2="76"/>
+          <g class="brazo-corte-rapido">
+            <line x1="46" y1="42" x2="72" y2="34"/>
+            <line x1="72" y1="34" x2="80" y2="29" stroke="#f5f5f5" stroke-width="2"/>
+            <line x1="72" y1="34" x2="80" y2="39" stroke="#f5f5f5" stroke-width="2"/>
+          </g>
+          <circle cx="96" cy="32" r="7" stroke="#e5e5e5"/>
+          <line x1="96" y1="39" x2="96" y2="58" stroke="#e5e5e5"/>
+          <line x1="87" y1="58" x2="106" y2="58" stroke="#888"/>
+          <line x1="96" y1="58" x2="96" y2="76" stroke="#888"/>
+          <circle cx="140" cy="32" r="6" stroke="#f87171"/>
+          <line x1="140" y1="38" x2="140" y2="58" stroke="#f87171"/>
+          <line x1="140" y1="58" x2="133" y2="76" stroke="#f87171"/>
+          <line x1="140" y1="58" x2="147" y2="76" stroke="#f87171"/>
+          <circle cx="168" cy="32" r="6" stroke="#f87171"/>
+          <line x1="168" y1="38" x2="168" y2="58" stroke="#f87171"/>
+          <line x1="168" y1="58" x2="161" y2="76" stroke="#f87171"/>
+          <line x1="168" y1="58" x2="175" y2="76" stroke="#f87171"/>
+        </svg>`,
+      cerrado: `
+        <svg class="stick" viewBox="0 0 210 86" fill="none" stroke="#c49a6c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="20" y1="78" x2="190" y2="78" stroke="#333" stroke-width="2"/>
+          <circle cx="95" cy="48" r="8"/>
+          <line x1="95" y1="56" x2="118" y2="66"/>
+          <line x1="118" y1="66" x2="132" y2="76"/>
+          <text x="116" y="34" fill="#c49a6c" font-size="14" font-weight="bold" stroke="none" class="zzz">Zzz</text>
+        </svg>`
+    };
+
+    const CONFIG = {
+      libre: {
+        abierto: true,
+        luz: "luz-libre",
+        nube: "Estoy libre",
+        texto: "¡Pasá que estoy libre!",
+        color: "#4ade80",
+        fondo: "rgba(34, 197, 94, 0.14)"
+      },
+      ocupado: {
+        abierto: true,
+        luz: "luz-ocupado",
+        nube: "Con uno",
+        texto: "Estoy atendiendo a uno, volvé en un rato",
+        color: "#fb923c",
+        fondo: "rgba(249, 115, 22, 0.14)"
+      },
+      lleno: {
+        abierto: true,
+        luz: "luz-lleno",
+        nube: "¡Lleno!",
+        texto: "¡Está lleno! Varios esperando",
+        color: "#f87171",
+        fondo: "rgba(239, 68, 68, 0.14)"
+      },
+      cerrado: {
+        abierto: false,
+        luz: null,
+        nube: "Cerrado",
+        texto: "Cerrado por hoy",
+        color: "#e5e5e5",
+        fondo: "rgba(74, 44, 24, 0.45)"
+      }
+    };
+
+    function pintarEstado(estado) {
+      const cfg = CONFIG[estado] || CONFIG.libre;
+      const badge = document.getElementById("badge-local");
+      badge.className = cfg.abierto ? "badge-abierto" : "badge-cerrado";
+      document.getElementById("badge-icon").textContent = cfg.abierto ? "✓" : "✕";
+      document.getElementById("badge-texto").textContent = cfg.abierto ? "ABIERTO" : "CERRADO";
+
+      ["luz-libre", "luz-ocupado", "luz-lleno"].forEach(id => {
+        document.getElementById(id).classList.toggle("activa", id === cfg.luz);
+      });
+
+      document.getElementById("nube-estado").textContent = cfg.nube;
+      document.getElementById("escena-svg").innerHTML = SVGS[estado] || SVGS.libre;
+
+      const msg = document.getElementById("mensaje-estado");
+      msg.textContent = cfg.texto;
+      msg.style.color = cfg.color;
+      msg.style.background = cfg.fondo;
+    }
+
+    async function cargarEstado() {
       try {
         const res = await fetch(DB_URL + "?t=" + Date.now());
         const data = await res.json();
-        pintar(data && data.valor ? data.valor : "verde");
-      } catch (e) {
-        document.getElementById("estadoTexto").textContent = "Sin conexión";
-      }
+        if (data && data.estado) pintarEstado(data.estado);
+      } catch (_) {}
     }
 
-    async function setEstado(valor) {
-      const msg = document.getElementById("msg");
-      msg.textContent = "Guardando...";
+    async function setEstado(nuevoEstado) {
+      pintarEstado(nuevoEstado);
       try {
-        const res = await fetch(DB_URL, {
+        await fetch(DB_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ valor, actualizado: Date.now() })
+          body: JSON.stringify({ estado: nuevoEstado, actualizado: Date.now() })
         });
-        if (!res.ok) throw new Error();
-        pintar(valor);
-        msg.textContent = "Listo: " + etiquetas[valor];
-      } catch (e) {
-        msg.textContent = "Error al guardar";
-      }
+      } catch (_) {}
     }
 
-    leerEstado();
-    setInterval(leerEstado, 5000);
+    cargarEstado();
+    setInterval(cargarEstado, 5000);
   </script>
 </body>
 </html>
