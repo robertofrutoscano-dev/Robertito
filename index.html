@@ -178,11 +178,35 @@
       border-top: 1px solid #2c2c2c;
     }
     .admin.visible { display: block; }
+    .login-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #3a3a3a;
+      background: #1c1c1c;
+      color: #fff;
+      font-size: 14px;
+    }
+    .btn-login { background: #b8860b; color: #111; }
+    .btn-logout { background: #333; margin-top: 8px; width: 100%; }
+    .admin-status {
+      font-size: 12px;
+      color: #cbd5e1;
+      min-height: 18px;
+      margin-top: 8px;
+    }
     .admin-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     button {
       border: 0; border-radius: 8px; padding: 10px;
       font-weight: 700; cursor: pointer; color: #fff;
     }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-libre { background: #16a34a; }
     .btn-ocupado { background: #ea580c; }
     .btn-lleno { background: #dc2626; }
@@ -244,22 +268,69 @@
 
     <section id="panel-admin" class="admin">
       <div class="box-title">PANEL DE ROBERT (?admin=1)</div>
-      <div class="admin-btns">
-        <button class="btn-libre" onclick="setEstado('libre')">Libre</button>
-        <button class="btn-ocupado" onclick="setEstado('ocupado')">Ocupado</button>
-        <button class="btn-lleno" onclick="setEstado('lleno')">Lleno</button>
-        <button class="btn-cerrado" onclick="setEstado('cerrado')">Cerrado</button>
+
+      <form id="login-form" class="login-box" onsubmit="iniciarSesion(event)">
+        <input
+          id="admin-email"
+          type="email"
+          autocomplete="username"
+          value="robertofrutoscano@gmail.com"
+          style="display:none;"
+        />
+        <input
+          id="admin-pass"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Contraseña"
+          required
+        />
+        <button id="btn-login" class="btn-login" type="submit">Iniciar sesión</button>
+      </form>
+
+      <div id="admin-controles" style="display:none;">
+        <div class="admin-btns">
+          <button class="btn-libre" onclick="setEstado('libre')">Libre</button>
+          <button class="btn-ocupado" onclick="setEstado('ocupado')">Ocupado</button>
+          <button class="btn-lleno" onclick="setEstado('lleno')">Lleno</button>
+          <button class="btn-cerrado" onclick="setEstado('cerrado')">Cerrado</button>
+        </div>
+        <button class="btn-logout" type="button" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
+
+      <div id="admin-status" class="admin-status"></div>
     </section>
 
     <div class="foot">Actualizado en tiempo real por Robert</div>
   </main>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
     const DB_URL = "https://pelu-818da-default-rtdb.firebaseio.com/estado.json";
+    const ADMIN_UID = "HxfPc0zt9ZRuhZCE4uyKcknfZVC3";
+    const EXPECTED_EMAIL = "robertofrutoscano@gmail.com";
+
+    const firebaseConfig = {
+      apiKey: "PEGAR_AQUI_TU_API_KEY_DE_FIREBASE",
+      authDomain: "pelu-818da.firebaseapp.com",
+      databaseURL: "https://pelu-818da-default-rtdb.firebaseio.com",
+      projectId: "pelu-818da"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
     const params = new URLSearchParams(window.location.search);
-    if (params.get("admin") === "1") {
+    const esAdminUrl = params.get("admin") === "1";
+    if (esAdminUrl) {
       document.getElementById("panel-admin").classList.add("visible");
+      document.getElementById("admin-email").value = EXPECTED_EMAIL;
     }
 
     const SVGS = {
@@ -366,6 +437,12 @@
       }
     };
 
+    function setAdminStatus(msg, isError = false) {
+      const el = document.getElementById("admin-status");
+      el.textContent = msg;
+      el.style.color = isError ? "#f87171" : "#4ade80";
+    }
+
     function pintarEstado(estado) {
       const cfg = CONFIG[estado] || CONFIG.libre;
       const badge = document.getElementById("badge-local");
@@ -394,16 +471,72 @@
       } catch (_) {}
     }
 
-    async function setEstado(nuevoEstado) {
-      pintarEstado(nuevoEstado);
+    window.iniciarSesion = async function iniciarSesion(event) {
+      event.preventDefault();
+      const email = (document.getElementById("admin-email").value || EXPECTED_EMAIL).trim();
+      const pass = document.getElementById("admin-pass").value;
+      const btn = document.getElementById("btn-login");
+      btn.disabled = true;
+      setAdminStatus("Iniciando sesión...", false);
+
       try {
-        await fetch(DB_URL, {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        if (cred.user.uid !== ADMIN_UID) {
+          await signOut(auth);
+          setAdminStatus("Esta cuenta no tiene permiso de administrador.", true);
+          return;
+        }
+        setAdminStatus("Sesión iniciada como Robert.", false);
+      } catch (err) {
+        setAdminStatus("Error al entrar: revisá la contraseña.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.cerrarSesion = async function cerrarSesion() {
+      await signOut(auth);
+      setAdminStatus("Sesión cerrada.", false);
+    };
+
+    window.setEstado = async function setEstado(nuevoEstado) {
+      const user = auth.currentUser;
+      if (!user || user.uid !== ADMIN_UID) {
+        setAdminStatus("Primero iniciá sesión con tu contraseña.", true);
+        return;
+      }
+
+      const botones = document.querySelectorAll("#admin-controles .admin-btns button");
+      botones.forEach(b => (b.disabled = true));
+      setAdminStatus("Guardando estado...", false);
+
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch(`${DB_URL}?auth=${encodeURIComponent(token)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ estado: nuevoEstado, actualizado: Date.now() })
         });
-      } catch (_) {}
-    }
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+        pintarEstado(nuevoEstado);
+        setAdminStatus("Estado guardado en Firebase.", false);
+      } catch (_) {
+        setAdminStatus("No se pudo guardar. Revisá la sesión o las reglas.", true);
+      } finally {
+        botones.forEach(b => (b.disabled = false));
+      }
+    };
+
+    onAuthStateChanged(auth, user => {
+      const loginForm = document.getElementById("login-form");
+      const controles = document.getElementById("admin-controles");
+      const autorizado = Boolean(user && user.uid === ADMIN_UID);
+
+      if (loginForm) loginForm.style.display = autorizado ? "none" : "flex";
+      if (controles) controles.style.display = autorizado ? "block" : "none";
+    });
 
     cargarEstado();
     setInterval(cargarEstado, 5000);
