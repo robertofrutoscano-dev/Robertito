@@ -22,10 +22,68 @@
       padding: 18px;
       text-align: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
     }
     .sub { font-size: 12px; color: #b8860b; letter-spacing: 2px; text-transform: uppercase; }
     h1 { margin: 4px 0 3px; font-size: 28px; letter-spacing: 1px; }
     .rubro { font-size: 12px; color: #b8b8b8; font-style: italic; margin-bottom: 12px; }
+
+    .fecha-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(184,134,11,0.22), rgba(56,189,248,0.18));
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 13px;
+      font-weight: 800;
+      color: #fef08a;
+      position: relative;
+      overflow: hidden;
+    }
+    .fecha-banner.visible { display: flex; }
+
+    .fx-capa {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      overflow: hidden;
+    }
+    .fx-pieza {
+      position: absolute;
+      top: -28px;
+      font-size: 22px;
+      animation: caerFx var(--dur, 4.2s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      opacity: 0;
+    }
+    .fx-bomba {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color, #facc15);
+      box-shadow: 0 0 12px var(--color, #facc15);
+      animation: explotarBomba 1.6s ease-out infinite;
+      animation-delay: var(--delay, 0s);
+      opacity: 0;
+    }
+    @keyframes caerFx {
+      0% { transform: translateY(-20px) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(105vh) rotate(320deg) scale(1.1); opacity: 0; }
+    }
+    @keyframes explotarBomba {
+      0% { transform: translate(0, 0) scale(0.3); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(var(--dx, 60px), var(--dy, -70px)) scale(1.6); opacity: 0; }
+    }
 
     .badge-abierto {
       display: inline-flex; align-items: center; gap: 7px;
@@ -37,6 +95,12 @@
       display: inline-flex; align-items: center; gap: 7px;
       padding: 6px 15px; border-radius: 999px;
       background: #4a2c18; color: #ffffff;
+      font-size: 12px; font-weight: 800; margin-bottom: 14px;
+    }
+    .badge-vacaciones {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 15px; border-radius: 999px;
+      background: #0284c7; color: #ffffff;
       font-size: 12px; font-weight: 800; margin-bottom: 14px;
     }
 
@@ -123,6 +187,16 @@
     .zzz {
       animation: subirZ 1.8s ease-in-out infinite;
     }
+    .surf-grupo {
+      animation: surfear 1.8s ease-in-out infinite;
+    }
+    .ola-mover {
+      animation: olaDesliza 2.2s ease-in-out infinite;
+    }
+    .golpe-brazo {
+      transform-origin: 96px 38px;
+      animation: golpearPiedra 0.65s ease-in-out infinite;
+    }
 
     @keyframes nubeFlota {
       0%, 100% { transform: translateY(0); }
@@ -140,6 +214,18 @@
       0% { opacity: 0.2; transform: translateY(4px); }
       50% { opacity: 1; transform: translateY(-3px); }
       100% { opacity: 0.2; transform: translateY(-8px); }
+    }
+    @keyframes surfear {
+      0%, 100% { transform: translate(0px, 0px) rotate(-4deg); }
+      50% { transform: translate(6px, -5px) rotate(4deg); }
+    }
+    @keyframes olaDesliza {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-10px); }
+    }
+    @keyframes golpearPiedra {
+      0%, 100% { transform: rotate(-38deg); }
+      50% { transform: rotate(24deg); }
     }
 
     .mensaje {
@@ -202,6 +288,7 @@
       margin-top: 8px;
     }
     .admin-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .btn-vacaciones { grid-column: span 2; background: #0284c7; }
     button {
       border: 0; border-radius: 8px; padding: 10px;
       font-weight: 700; cursor: pointer; color: #fff;
@@ -215,10 +302,17 @@
   </style>
 </head>
 <body>
+  <div id="fx-capa" class="fx-capa" aria-hidden="true"></div>
+
   <main class="card">
     <div class="sub">Peluquería</div>
     <h1>ROBERT</h1>
     <div class="rubro">Corte masculino y femenino • Por orden de llegada</div>
+
+    <div id="fecha-banner" class="fecha-banner">
+      <span id="fecha-icono">🎉</span>
+      <span id="fecha-texto"></span>
+    </div>
 
     <div id="badge-local" class="badge-abierto">
       <span id="badge-icon">✓</span>
@@ -293,6 +387,7 @@
           <button class="btn-ocupado" onclick="setEstado('ocupado')">Ocupado</button>
           <button class="btn-lleno" onclick="setEstado('lleno')">Lleno</button>
           <button class="btn-cerrado" onclick="setEstado('cerrado')">Cerrado</button>
+          <button class="btn-vacaciones" onclick="setEstado('vacaciones')">Vacaciones</button>
         </div>
         <button class="btn-logout" type="button" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
@@ -331,6 +426,92 @@
     if (esAdminUrl) {
       document.getElementById("panel-admin").classList.add("visible");
       document.getElementById("admin-email").value = EXPECTED_EMAIL;
+    }
+
+    const FECHAS_ESPECIALES = {
+      "01-01": { icono: "🎆", texto: "¡Feliz Año Nuevo!", tipo: "bombas", forzarCerrado: true },
+      "05-01": { icono: "⛏️", texto: "¡Feliz Día del Trabajador!", tipo: "trabajador", forzarCerrado: true },
+      "08-13": { icono: "🎂", texto: "¡Feliz cumple, Robert!", tipo: "caida", piezas: ["🎂", "🎈", "🎉"], forzarCerrado: false },
+      "08-25": { icono: "✂️", texto: "¡Feliz Día del Peluquero!", tipo: "caida", piezas: ["✂️", "💈", "✨"], forzarCerrado: true },
+      "09-21": { icono: "🌸", texto: "¡Feliz Día de la Primavera!", tipo: "caida", piezas: ["🌸", "🌼", "🌷", "🌺"], forzarCerrado: false },
+      "12-25": { icono: "🎄", texto: "¡Feliz Navidad!", tipo: "caida", piezas: ["🎄", "⭐", "❄️"], forzarCerrado: true },
+      "12-31": { icono: "🥂", texto: "¡Despidiendo el año!", tipo: "bombas", forzarCerrado: false }
+    };
+
+    let ultimoEstadoDb = "libre";
+
+    function obtenerFechaActiva() {
+      const forzada = params.get("fecha");
+      const hoy = new Date();
+      const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+      const dd = String(hoy.getDate()).padStart(2, "0");
+      const clave = forzada && FECHAS_ESPECIALES[forzada] ? forzada : `${mm}-${dd}`;
+      return FECHAS_ESPECIALES[clave] || null;
+    }
+
+    function aplicarFechaEspecial() {
+      const info = obtenerFechaActiva();
+      const banner = document.getElementById("fecha-banner");
+      const fx = document.getElementById("fx-capa");
+      fx.innerHTML = "";
+      const svgExtra = banner.querySelector("svg");
+      if (svgExtra) svgExtra.remove();
+
+      if (!info) {
+        banner.classList.remove("visible");
+        return;
+      }
+
+      document.getElementById("fecha-icono").textContent = info.icono;
+      document.getElementById("fecha-texto").textContent = info.texto;
+      banner.classList.add("visible");
+
+      if (info.tipo === "bombas") {
+        const colores = ["#facc15", "#ef4444", "#38bdf8", "#4ade80", "#f472b6"];
+        const centros = [
+          [22, 28], [78, 24], [50, 38], [30, 62], [72, 60]
+        ];
+        centros.forEach(([cx, cy], idx) => {
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * 60) * Math.PI / 180;
+            const b = document.createElement("div");
+            b.className = "fx-bomba";
+            b.style.left = cx + "%";
+            b.style.top = cy + "%";
+            b.style.setProperty("--color", colores[(idx + i) % colores.length]);
+            b.style.setProperty("--dx", Math.round(Math.cos(ang) * 70) + "px");
+            b.style.setProperty("--dy", Math.round(Math.sin(ang) * 70) + "px");
+            b.style.setProperty("--delay", (idx * 0.25 + i * 0.04) + "s");
+            fx.appendChild(b);
+          }
+        });
+      } else if (info.tipo === "caida") {
+        const piezas = info.piezas || ["✨"];
+        for (let i = 0; i < 18; i++) {
+          const el = document.createElement("div");
+          el.className = "fx-pieza";
+          el.textContent = piezas[i % piezas.length];
+          el.style.left = ((i * 5.7) % 94) + "%";
+          el.style.setProperty("--dur", (3.6 + (i % 4) * 0.7) + "s");
+          el.style.setProperty("--delay", (i * 0.28) + "s");
+          fx.appendChild(el);
+        }
+      } else if (info.tipo === "trabajador") {
+        banner.insertAdjacentHTML(
+          "beforeend",
+          `<svg width="46" height="28" viewBox="0 0 90 50" fill="none" stroke="#facc15" stroke-width="3">
+            <circle cx="24" cy="14" r="6"/>
+            <line x1="24" y1="20" x2="24" y2="38"/>
+            <line x1="24" y1="38" x2="16" y2="47"/>
+            <line x1="24" y1="38" x2="32" y2="47"/>
+            <g class="golpe-brazo">
+              <line x1="24" y1="26" x2="44" y2="20"/>
+              <rect x="42" y="13" width="12" height="8" rx="1.5" fill="#f59e0b" stroke="none"/>
+            </g>
+            <polygon points="56,45 78,45 72,33 62,33" fill="#9ca3af" stroke="none"/>
+          </svg>`
+        );
+      }
     }
 
     const SVGS = {
@@ -399,41 +580,45 @@
           <line x1="95" y1="56" x2="118" y2="66"/>
           <line x1="118" y1="66" x2="132" y2="76"/>
           <text x="116" y="34" fill="#c49a6c" font-size="14" font-weight="bold" stroke="none" class="zzz">Zzz</text>
+        </svg>`,
+      vacaciones: `
+        <svg class="stick" viewBox="0 0 210 86" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <g class="ola-mover">
+            <path d="M 8 68 Q 34 56 60 68 T 112 68 T 164 68 T 216 68" stroke="#0284c7" stroke-width="3.5" fill="none"/>
+            <path d="M 14 78 Q 40 68 66 78 T 118 78 T 170 78 T 222 78" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+          </g>
+          <g class="surf-grupo">
+            <path d="M 68 58 Q 105 68 142 54" stroke="#f59e0b" stroke-width="4.5" fill="none"/>
+            <circle cx="105" cy="18" r="7" stroke="#f5f5f5"/>
+            <line x1="105" y1="25" x2="105" y2="45" stroke="#f5f5f5"/>
+            <line x1="105" y1="45" x2="93" y2="59" stroke="#f5f5f5"/>
+            <line x1="105" y1="45" x2="118" y2="57" stroke="#f5f5f5"/>
+            <line x1="105" y1="32" x2="86" y2="27" stroke="#38bdf8"/>
+            <line x1="105" y1="32" x2="125" y2="25" stroke="#38bdf8"/>
+          </g>
         </svg>`
     };
 
     const CONFIG = {
       libre: {
-        abierto: true,
-        luz: "luz-libre",
-        nube: "Estoy libre",
-        texto: "¡Pasá que estoy libre!",
-        color: "#4ade80",
-        fondo: "rgba(34, 197, 94, 0.14)"
+        badgeClass: "badge-abierto", icon: "✓", badgeTexto: "ABIERTO", luz: "luz-libre",
+        nube: "Estoy libre", texto: "¡Pasá que estoy libre!", color: "#4ade80", fondo: "rgba(34, 197, 94, 0.14)"
       },
       ocupado: {
-        abierto: true,
-        luz: "luz-ocupado",
-        nube: "Con uno",
-        texto: "Estoy atendiendo a uno, volvé en un rato",
-        color: "#fb923c",
-        fondo: "rgba(249, 115, 22, 0.14)"
+        badgeClass: "badge-abierto", icon: "✓", badgeTexto: "ABIERTO", luz: "luz-ocupado",
+        nube: "Con uno", texto: "Estoy atendiendo a uno, volvé en un rato", color: "#fb923c", fondo: "rgba(249, 115, 22, 0.14)"
       },
       lleno: {
-        abierto: true,
-        luz: "luz-lleno",
-        nube: "¡Lleno!",
-        texto: "¡Está lleno! Varios esperando",
-        color: "#f87171",
-        fondo: "rgba(239, 68, 68, 0.14)"
+        badgeClass: "badge-abierto", icon: "✓", badgeTexto: "ABIERTO", luz: "luz-lleno",
+        nube: "¡Lleno!", texto: "¡Está lleno! Varios esperando", color: "#f87171", fondo: "rgba(239, 68, 68, 0.14)"
       },
       cerrado: {
-        abierto: false,
-        luz: null,
-        nube: "Cerrado",
-        texto: "Cerrado por hoy",
-        color: "#e5e5e5",
-        fondo: "rgba(74, 44, 24, 0.45)"
+        badgeClass: "badge-cerrado", icon: "✕", badgeTexto: "CERRADO", luz: null,
+        nube: "Cerrado", texto: "Cerrado por feriado", color: "#e5e5e5", fondo: "rgba(74, 44, 24, 0.45)"
+      },
+      vacaciones: {
+        badgeClass: "badge-vacaciones", icon: "🏄", badgeTexto: "VACACIONES", luz: null,
+        nube: "¡De vacaciones!", texto: "Cerrado por vacaciones", color: "#38bdf8", fondo: "rgba(2, 132, 199, 0.18)"
       }
     };
 
@@ -444,21 +629,27 @@
     }
 
     function pintarEstado(estado) {
-      const cfg = CONFIG[estado] || CONFIG.libre;
+      const fechaInfo = obtenerFechaActiva();
+      const estadoEfectivo = (fechaInfo && fechaInfo.forzarCerrado && estado !== "vacaciones")
+        ? "cerrado"
+        : estado;
+      const cfg = CONFIG[estadoEfectivo] || CONFIG.libre;
       const badge = document.getElementById("badge-local");
-      badge.className = cfg.abierto ? "badge-abierto" : "badge-cerrado";
-      document.getElementById("badge-icon").textContent = cfg.abierto ? "✓" : "✕";
-      document.getElementById("badge-texto").textContent = cfg.abierto ? "ABIERTO" : "CERRADO";
+      badge.className = cfg.badgeClass;
+      document.getElementById("badge-icon").textContent = cfg.icon;
+      document.getElementById("badge-texto").textContent = cfg.badgeTexto;
 
       ["luz-libre", "luz-ocupado", "luz-lleno"].forEach(id => {
         document.getElementById(id).classList.toggle("activa", id === cfg.luz);
       });
 
       document.getElementById("nube-estado").textContent = cfg.nube;
-      document.getElementById("escena-svg").innerHTML = SVGS[estado] || SVGS.libre;
+      document.getElementById("escena-svg").innerHTML = SVGS[estadoEfectivo] || SVGS.libre;
 
       const msg = document.getElementById("mensaje-estado");
-      msg.textContent = cfg.texto;
+      msg.textContent = (estadoEfectivo === "cerrado" && !fechaInfo)
+        ? "Cerrado por hoy"
+        : cfg.texto;
       msg.style.color = cfg.color;
       msg.style.background = cfg.fondo;
     }
@@ -467,7 +658,10 @@
       try {
         const res = await fetch(DB_URL + "?t=" + Date.now());
         const data = await res.json();
-        if (data && data.estado) pintarEstado(data.estado);
+        if (data && data.estado) {
+          ultimoEstadoDb = data.estado;
+          pintarEstado(ultimoEstadoDb);
+        }
       } catch (_) {}
     }
 
@@ -518,9 +712,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ estado: nuevoEstado, actualizado: Date.now() })
         });
-        if (!res.ok) {
-          throw new Error("HTTP " + res.status);
-        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        ultimoEstadoDb = nuevoEstado;
         pintarEstado(nuevoEstado);
         setAdminStatus("Estado guardado en Firebase.", false);
       } catch (_) {
@@ -539,6 +732,7 @@
       if (controles) controles.style.display = autorizado ? "block" : "none";
     });
 
+    aplicarFechaEspecial();
     cargarEstado();
     setInterval(cargarEstado, 5000);
   </script>
