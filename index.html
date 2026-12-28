@@ -257,6 +257,81 @@
       border-radius: 8px;
     }
 
+    .chiste-wrap {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .chiste-nube {
+      position: relative;
+      background: #1b1b1b;
+      border: 1px solid #3a3a3a;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #f3f4f6;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .chiste-nube::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 28px;
+      width: 14px;
+      height: 14px;
+      background: #1b1b1b;
+      border-right: 1px solid #3a3a3a;
+      border-bottom: 1px solid #3a3a3a;
+      transform: rotate(45deg);
+    }
+    .chiste-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .chiste-texto {
+      margin: 4px 0 8px;
+      line-height: 1.42;
+    }
+    .chiste-acciones {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-chiste {
+      background: #262626;
+      border: 1px solid #444;
+      color: #facc15;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-ocultar-chiste {
+      background: #181818;
+      border: 1px solid #383838;
+      color: #cbd5e1;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-mostrar-chiste {
+      display: none;
+      margin: 0 auto 12px;
+      background: #181818;
+      border: 1px solid #333;
+      color: #9ca3af;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
     .admin {
       display: none;
       margin-top: 16px;
@@ -360,6 +435,22 @@
       </a>
     </section>
 
+    <section id="chiste-wrap" class="chiste-wrap">
+      <div class="chiste-nube">
+        <div class="chiste-top">
+          <span class="box-title" style="margin:0;">☁️ CHISTE DE LA NUBE</span>
+        </div>
+        <div id="chiste-texto" class="chiste-texto"></div>
+        <div class="chiste-acciones">
+          <button type="button" class="btn-chiste" onclick="siguienteChiste()">Otro chiste</button>
+          <button type="button" class="btn-ocultar-chiste" onclick="toggleChistes(false)">Sacar chistes</button>
+        </div>
+      </div>
+    </section>
+    <button id="btn-mostrar-chiste" type="button" class="btn-mostrar-chiste" onclick="toggleChistes(true)">
+      ☁️ Mostrar chistes
+    </button>
+
     <section id="panel-admin" class="admin">
       <div class="box-title">PANEL DE ROBERT (?admin=1)</div>
 
@@ -428,6 +519,150 @@
       document.getElementById("admin-email").value = EXPECTED_EMAIL;
     }
 
+    const CHISTES = [
+      "—Jaimito, ¿qué es un kilómetro? —Mil metros, señorita. —¿Y un milímetro? —Un metro que se achicó de frío.",
+      "—Jaimito, ¿qué se hace si te tirás a una pileta vacía? —Salir rápido antes de que te vean.",
+      "—Jaimito, ¿por qué llegaste tarde? —Porque la vereda iba muy despacio.",
+      "—Señorita, ¿me castiga por algo que no hice? —No, claro. —Bueno, entonces no hice la tarea.",
+      "—Jaimito, ¿qué planeta va después de Marte? —¡Jueves!",
+      "—Mamá, en la escuela me dijeron que soy distraído. —Jaimito, vos vivís enfrente.",
+      "—Jaimito, si tenés diez caramelos y te saco tres, ¿qué te queda? —Mal humor, señorita.",
+      "—¿Cuál es el colmo de Jaimito? —Que le tomen prueba sorpresa el día que estudió de memoria el índice.",
+      "—Jaimito, ¿qué es un sinónimo? —Una palabra que se usa cuando no te acordás la original.",
+      "—Señorita, ¿se puede castigar a alguien por soñar? —No. —Uf, entonces ayer no hice nada.",
+      "—Pepito, ¿cómo se dice «agua» en inglés? —Water. —¿Y «agua bendita»? —Holy water. —¿Y «agua sucia»? —¡A lavarse!",
+      "—Pepito, ¿qué animal come con la cola? —Todos, porque ninguno se la saca.",
+      "—Papá, ¿qué se siente tener un hijo tan inteligente? —No sé, preguntale a tu abuelo.",
+      "—Abuelo, ¿cómo hacían antes sin celular? —Nos gritábamos de vereda a vereda y nadie se quejaba.",
+      "—Mamá, ¿la sopa está caliente? —Probala. —¡Ay, quema! —Listo, ya sabés.",
+      "—¿Qué le dice un semáforo a otro? —No me mires, que me estoy cambiando.",
+      "—¿Cuál es el colmo de un electricista? —No encontrar su cable a tierra.",
+      "—Oiga, ¿este colectivo va para el centro? —Sí. —¿Y este asiento está libre? —Sí. —¿Me lo guarda?",
+      "—Doctor, tengo un problema: nadie me hace caso. —¡Que pase el siguiente!",
+      "—Mozo, ¿qué tiene de sopa? —De letras. —Bueno, deme una «A» y una «O».",
+      "—Jaimito, ¿qué es un fósforo? —Lo que te prende el fuego y te apaga el dedo.",
+      "—¿Qué hace una abeja en el gimnasio? —¡Zum-ba!",
+      "—¿Cuál es el animal más antiguo? —La cebra, porque está en blanco y negro.",
+      "—¡Rápido, un taxi! —¡Señor, esto es una verdulería! —Perdón, ando apurado.",
+      "—¿Qué le dice una pared a otra? —Nos vemos en la esquina.",
+      "—Señora, ¿su perro muerde? —No, pero te juzga en silencio.",
+      "—Jaimito, ¿qué es un eco? —El único que te contesta sin que le preguntes.",
+      "—¿Cuál es el colmo de un panadero? —Quedarse sin levadura justo el domingo.",
+      "—¿Qué hace un tomate en el baño? —Esperando que se haga salsa.",
+      "—Oiga, ¿la farmacia está abierta? —Sí. —¿Y vende remedios? —No, helados, pero con receta.",
+      "—Pepito, ¿cuál es el río más largo? —El que tarda más en llegar.",
+      "—¿Qué le dice un cero a un ocho? —¡Qué buen cinturón!",
+      "—Che, ¿tenés hora? —Sí. —¿Y me la prestás? —No, después me quedo sin nada.",
+      "—¿Por qué la escoba estaba contenta? —Porque siempre la sacaban a barrer.",
+      "—¡Llamen a los bomberos! —¿Por qué? —¡Porque este asado está sacando chispas!",
+      "—Jaimito, ¿qué es un murmullo? —Cuando la maestra habla y todos fingimos escuchar.",
+      "—¿Qué le dice un cable a otro? —Somos inseparables.",
+      "—Señor, ¿su reloj está atrasado? —No, es que el día arranca tarde.",
+      "—¿Por qué el reloj fue a la comisaría? —Porque tenía las manecillas sucias.",
+      "—¿Qué hace un perro con un taladro? —Taladrando.",
+      "—¿Cuál es el colmo de un cartero? —Perderse en su propia cuadra.",
+      "—Pepito, ¿qué es un volcán? —Una montaña con mal humor.",
+      "—¿Qué le dice una taza a otra? —Hoy no me llenes mucho.",
+      "—¿Por qué el semáforo se puso colorado? —Porque lo miraron todos.",
+      "—¿Cuál es el colmo de un pintor? —Quedarse sin colores.",
+      "—¿Qué hace una gallina leyendo el diario? —Busca las noticias del corral.",
+      "—Oiga, ¿el tren ya salió? —Sí, hace cinco minutos. —¡Qué puntualidad!",
+      "—Jaimito, ¿qué es un satélite? —Un planeta con acompañante.",
+      "—¿Qué le dice un libro a otro? —Nos vemos en el próximo capítulo.",
+      "—¿Por qué el teléfono no podía dormir? —Porque no paraba de sonar.",
+      "—¿Cuál es el colmo de un jardinero? —Que se le marchite la memoria.",
+      "—¿Qué hace un gato en el techo? —Controlando la manzana.",
+      "—Pepito, ¿cómo te fue en el examen? —Bien, casi apruebo las preguntas.",
+      "—¿Qué le dice una llave a otra? —Sin mí no abrís nada.",
+      "—¿Por qué el río no corre? —Porque está cansado.",
+      "—¿Cuál es el colmo de un astronauta? —Tener miedo a las alturas.",
+      "—¿Qué hace un pingüino en el desierto? —Pide un ventilador.",
+      "—Oiga, ¿este ascensor sube o baja? —Sí.",
+      "—Jaimito, ¿qué es un dictado? —Una prueba de resistencia para la mano.",
+      "—¿Qué le dice una cuchara a un tenedor? —Vos pinchás, yo revuelvo.",
+      "—¿Por qué la computadora tenía frío? —Porque dejó las ventanas abiertas.",
+      "—¿Cuál es el colmo de un arquitecto? —Que se le caiga la idea.",
+      "—¿Qué hace un pez en el gimnasio? —Nada.",
+      "—Pepito, ¿traías paraguas? —No, pero traje optimismo.",
+      "—¿Qué le dice un billete a otro? —Estamos pasando de mano en mano.",
+      "—¿Por qué el calendario estaba estresado? —Porque tenía los días contados.",
+      "—¿Cuál es el colmo de un músico? —Perder el tono justo.",
+      "—¿Qué hace un caracol en una autopista? —Disfruta el paisaje.",
+      "—Oiga, ¿dónde queda la esquina? —Justo donde doblan las veredas.",
+      "—Jaimito, ¿qué es un recreo? —El momento más corto del día.",
+      "—¿Qué le dice una silla a una mesa? —Aguantame un cachito.",
+      "—¿Por qué el sol nunca llega tarde? —Porque madruga todos los días.",
+      "—¿Cuál es el colmo de un zapatero? —Andar siempre con el pie izquierdo.",
+      "—¿Qué hace un limón en una fiesta? —Le da un toque ácido.",
+      "—Pepito, ¿nos vemos mañana? —Si el bondi ayuda, sí.",
+      "—¿Qué le dice un imán a la heladera? —¡Qué buen levante tengo!",
+      "—¿Por qué el cuaderno estaba nervioso? —Porque tenía hojas sueltas.",
+      "—¿Cuál es el colmo de un chef? —Que se le queme el agua.",
+      "—¿Qué hace una vaca en el espacio? —Una Vía Láctea.",
+      "—Oiga, ¿la lluvia moja hoy? —Solo si salís sin paraguas.",
+      "—Jaimito, ¿qué es un globo? —Un suspiro con pintura.",
+      "—¿Qué le dice un foco a otro? —¡Qué brillante idea!",
+      "—¿Por qué el sofá no se levanta? —Porque está muy cómodo.",
+      "—¿Cuál es el colmo de un fotógrafo? —Salir desenfocado.",
+      "—¿Qué hace un lápiz en la escuela? —Sacar punta a todo.",
+      "—Pepito, ¿tenés azúcar? —No, pero te hago compañía.",
+      "—¿Qué le dice una puerta a otra? —Abrite un poco.",
+      "—¿Por qué el espejo estaba cansado? —De reflejar todo el día.",
+      "—¿Cuál es el colmo de un marinero? —Marearse en un charco.",
+      "—¿Qué hace un globo en una reunión? —Se infla de orgullo.",
+      "—Oiga, ¿este banco está libre? —Sí, pero no da préstamos.",
+      "—Jaimito, ¿qué es un mapa? —Un dibujo que te dice dónde estás perdido.",
+      "—¿Qué le dice un tenedor a una empanada? —Te voy a hacer un repulgue.",
+      "—¿Por qué el camión frenó? —Porque vio un cartel de pare.",
+      "—¿Cuál es el colmo de un carpintero? —Perder la escuadra.",
+      "—¿Qué hace un ratón en el cine? —Busca el queso de la pantalla.",
+      "—Pepito, ¿cómo dormiste? —Como tronco, pero con nudos.",
+      "—¿Qué le dice un martillo a un clavo? —Perdoná, es por tu bien.",
+      "—¿Por qué la radio no se calla? —Porque tiene buena señal.",
+      "—¿Cuál es el colmo de un detective? —No encontrar ni la llave de su casa.",
+      "—¿Cuál es la diferencia entre un buen café y una mala charla? —Que el café te despierta y la charla te duerme… igual los dos te dejan pensando.",
+      "—Che, ¿me hacés un favor? —Decime. —Que no me digas que no… pero tampoco me pidas que me apure.",
+      "Dicen que el amor entra por los ojos; el hambre entra por la nariz; y la factura entra por la billetera.",
+      "—¿Qué tenés en común con el Wi-Fi? —Que cuando más te necesito, más lento andás."
+    ];
+
+    function bloqueRotacion() {
+      return Math.floor(Date.now() / (2 * 60 * 60 * 1000));
+    }
+
+    let offsetChiste = 0;
+    let ultimoBloque = bloqueRotacion();
+
+    function pintarChiste() {
+      const bloqueActual = bloqueRotacion();
+      if (bloqueActual !== ultimoBloque) {
+        ultimoBloque = bloqueActual;
+        offsetChiste = 0;
+      }
+      const indice = (bloqueActual + offsetChiste) % CHISTES.length;
+      document.getElementById("chiste-texto").textContent = CHISTES[indice];
+    }
+
+    window.siguienteChiste = function siguienteChiste() {
+      offsetChiste = (offsetChiste + 1) % CHISTES.length;
+      pintarChiste();
+    };
+
+    window.toggleChistes = function toggleChistes(mostrar) {
+      try { localStorage.setItem("mostrar_chistes_robert", mostrar ? "1" : "0"); } catch (_) {}
+      document.getElementById("chiste-wrap").style.display = mostrar ? "block" : "none";
+      document.getElementById("btn-mostrar-chiste").style.display = mostrar ? "none" : "inline-block";
+    };
+
+    function cargarPreferenciaChistes() {
+      let mostrar = true;
+      try {
+        const guardado = localStorage.getItem("mostrar_chistes_robert");
+        if (guardado === "0") mostrar = false;
+      } catch (_) {}
+      window.toggleChistes(mostrar);
+    }
+
     const FECHAS_ESPECIALES = {
       "01-01": { icono: "🎆", texto: "¡Feliz Año Nuevo!", tipo: "bombas", forzarCerrado: true },
       "05-01": { icono: "⛏️", texto: "¡Feliz Día del Trabajador!", tipo: "trabajador", forzarCerrado: true },
@@ -468,9 +703,7 @@
 
       if (info.tipo === "bombas") {
         const colores = ["#facc15", "#ef4444", "#38bdf8", "#4ade80", "#f472b6"];
-        const centros = [
-          [22, 28], [78, 24], [50, 38], [30, 62], [72, 60]
-        ];
+        const centros = [[22, 28], [78, 24], [50, 38], [30, 62], [72, 60]];
         centros.forEach(([cx, cy], idx) => {
           for (let i = 0; i < 6; i++) {
             const ang = (i * 60) * Math.PI / 180;
@@ -732,6 +965,9 @@
       if (controles) controles.style.display = autorizado ? "block" : "none";
     });
 
+    pintarChiste();
+    cargarPreferenciaChistes();
+    setInterval(pintarChiste, 60000);
     aplicarFechaEspecial();
     cargarEstado();
     setInterval(cargarEstado, 5000);
