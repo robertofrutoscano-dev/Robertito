@@ -317,7 +317,7 @@
     const EXPECTED_EMAIL = "robertofrutoscano@gmail.com";
 
     const firebaseConfig = {
-      apiKey: "PEGAR_AQUI_TU_API_KEY_DE_FIREBASE",
+      apiKey: "AIzaSyD_0GdKpmv_iE-BB9_5yI9DjUoznucuslA",
       authDomain: "pelu-818da.firebaseapp.com",
       databaseURL: "https://pelu-818da-default-rtdb.firebaseio.com",
       projectId: "pelu-818da"
@@ -488,7 +488,8 @@
         }
         setAdminStatus("Sesión iniciada como Robert.", false);
       } catch (err) {
-        setAdminStatus("Error al entrar: revisá la contraseña.", true);
+        const code = err && err.code ? err.code : "error";
+        setAdminStatus(`Error al entrar (${code}): revisá la contraseña.`, true);
       } finally {
         btn.disabled = false;
       }
